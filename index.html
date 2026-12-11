@@ -139,7 +139,7 @@ async function fetchIp(ip) {
   // 注意：api.ipquery.io/ 不带参数时只返回纯文本 IP，不是 JSON，
   // 直接调 .json() 会报错，所以查自己的 IP 也要加 ?format=json。
   const url = ip
-    ? `https://api.ipquery.io/${encodeURIComponent(ip)}`
+    ? `https://api.ipquery.io/${encodeURIComponent(ip)}?format=json`
     : `https://api.ipquery.io/?format=json`;
   const r = await fetch(url);
   if (!r.ok) throw new Error('接口返回 ' + r.status);

@@ -19,7 +19,7 @@ def fetch_ip(ip=None):
     # 注意：api.ipquery.io/ 不带参数时只返回纯文本 IP，不是 JSON，
     # 所以查自己的 IP 要加 ?format=json，否则 json 解析会报错。
     base = "https://api.ipquery.io/"
-    url = base + urllib.parse.quote(ip) if ip else base + "?format=json"
+    url = base + urllib.parse.quote(ip) + "?format=json" if ip else base + "?format=json"
     req = urllib.request.Request(url, headers={"User-Agent": "ip-purity-checker/1.0"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         text = resp.read().decode("utf-8").strip()
