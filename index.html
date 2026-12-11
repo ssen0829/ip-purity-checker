@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP 纯净度检测小工具</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h1 span { color: #38bdf8; }
+  p.sub { color: #94a3b8; margin: 0 0 24px; line-height: 1.6; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input { flex: 1; min-width: 220px; padding: 12px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f1f5f9; font-size: 16px; outline: none; }
+  input:focus { border-color: #38bdf8; }
+  button { padding: 12px 20px; border-radius: 10px; border: none; background: #0284c7; color: #fff; font-size: 16px; cursor: pointer; }
+  button:hover { background: #0369a1; }
+  button.ghost { background: #334155; }
+  .samples { margin-top: 12px; color: #94a3b8; font-size: 14px; }
+  .samples a { color: #38bdf8; cursor: pointer; margin-right: 12px; text-decoration: underline; }
+  .score-wrap { text-align: center; padding: 12px 0 4px; }
+  .score { font-size: 64px; font-weight: 800; line-height: 1; }
+  .score.good { color: #4ade80; } .score.ok { color: #facc15; } .score.bad { color: #f87171; }
+  .verdict { font-size: 20px; font-weight: 700; margin-top: 8px; }
+  .bar { height: 12px; background: #334155; border-radius: 999px; overflow: hidden; margin: 16px 0 8px; }
+  .bar > div { height: 100%; border-radius: 999px; transition: width .6s; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  .item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+  .item .k { color: #94a3b8; font-size: 13px; margin-bottom: 4px; }
+  .item .v { font-size: 15px; word-break: break-all; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .badge.green { background: #14532d; color: #86efac; } .badge.red { background: #450a0a; color: #fca5a5; } .badge.yellow { background: #422006; color: #fde68a; }
+  .tip { background: #082f49; border: 1px solid #075985; border-radius: 12px; padding: 14px; line-height: 1.7; color: #bae6fd; }
+  .history { font-size: 14px; color: #94a3b8; }
+  .history button { padding: 4px 10px; font-size: 13px; margin-left: 6px; }
+  .hidden { display: none; }
+  .error { color: #fca5a5; }
+  footer { color: #64748b; font-size: 13px; line-height: 1.7; margin-top: 24px; }
+  code { background: #334155; padding: 2px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>IP 纯净度检测 <span>小工具</span></h1>
+  <p class="sub">输一个 IP，看看它是住宅还是机房、干不干净、适不适合用来上 Claude。分数只是参考估计，不能保证一定不被封号。</p>
+
+  <div class="card">
+    <div class="row">
+      <input id="ipInput" placeholder="输入 IP，例如 8.8.8.8，留空查我自己的 IP" inputmode="numeric">
+      <button id="checkBtn">检测一下</button>
+      <button id="myBtn" class="ghost">查我的 IP</button>
+    </div>
+    <div class="samples">试试这些：
+      <a data-ip="8.8.8.8">8.8.8.8</a>
+      <a data-ip="1.1.1.1">1.1.1.1</a>
+      <a data-ip="104.18.32.7">104.18.32.7</a>
+    </div>
+    <div id="status" style="margin-top:12px;color:#94a3b8"></div>
+  </div>
+
+  <div id="result" class="card hidden">
+    <div class="score-wrap">
+      <div class="score" id="scoreNum">--</div>
+      <div class="verdict" id="verdictText"></div>
+      <div class="bar"><div id="scoreBar" style="width:0%;background:#4ade80"></div></div>
+      <div id="scoreHint" style="color:#94a3b8;font-size:14px"></div>
+    </div>
+    <div class="grid" id="detailGrid"></div>
+    <div style="margin-top:16px" class="tip" id="tipBox"></div>
+  </div>
+
+  <div class="card history">
+    <strong style="color:#e2e8f0">最近查过的</strong>
+    <span id="historyList">还没有记录</span>
+    <button id="clearHistory" class="ghost">清空</button>
+  </div>
+
+  <footer>
+    数据来源：免费的 ipquery.io，不用 key，支持 HTTPS。免费的 ip-api.com 只支持 HTTP，HTTPS 要付费，所以网页版不用它。<br>
+    评分规则：满分 100。机房 / 托管 IP -40，代理 -30，VPN -25，Tor -40，移动网络 -10，风险分高再扣 10-20，ISP 名字像机房再 -15。90+ 很纯净，70-89 良好，50-69 一般，50 以下风险高。<br>
+    命令行版见 <code>ip-check.py</code>：<code>python3 ip-check.py 8.8.8.8</code>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let historyList = [];
+function loadHistory() { return historyList; }
+function saveHistory(ip, score) {
+  historyList = historyList.filter(x => x.ip !== ip);
+  historyList.unshift({ ip, score, time: new Date().toLocaleString() });
+  historyList = historyList.slice(0, 8);
+  renderHistory();
+}
+function renderHistory() {
+  const h = historyList;
+  $('historyList').innerHTML = h.length
+    ? h.map(x => `<span style="margin-right:10px">${x.ip}（${x.score}分）</span>`).join('')
+    : '还没有记录';
+}
+$('clearHistory').onclick = () => { historyList = []; renderHistory(); };
+renderHistory();
+
+document.querySelectorAll('.samples a').forEach(a => {
+  a.onclick = () => { $('ipInput').value = a.dataset.ip; check(); };
+});
+
+function badge(ok, text) {
+  return `<span class="badge ${ok === true ? 'green' : ok === false ? 'red' : 'yellow'}">${text}</span>`;
+}
+
+function calcScore(d) {
+  let score = 100;
+  const reasons = [];
+  const risk = d.risk || {};
+  if (risk.is_datacenter) { score -= 40; reasons.push('机房 / 托管 IP，-40'); }
+  if (risk.is_proxy) { score -= 30; reasons.push('检测到代理，-30'); }
+  if (risk.is_vpn) { score -= 25; reasons.push('检测到 VPN，-25'); }
+  if (risk.is_tor) { score -= 40; reasons.push('检测到 Tor，-40'); }
+  if (risk.is_mobile) { score -= 10; reasons.push('移动网络，-10'); }
+  if (typeof risk.risk_score === 'number' && risk.risk_score >= 50) { score -= 20; reasons.push('风险分高，-20'); }
+  else if (typeof risk.risk_score === 'number' && risk.risk_score >= 25) { score -= 10; reasons.push('风险分偏高，-10'); }
+  const hay = (((d.isp && d.isp.isp) || '') + ' ' + ((d.isp && d.isp.org) || '')).toLowerCase();
+  if (/datacenter|hosting|cloud|vps|server/.test(hay) && !risk.is_datacenter) { score -= 15; reasons.push('ISP 名字像机房，-15'); }
+  return { score: Math.max(0, score), reasons };
+}
+
+function verdictFor(score, d) {
+  if (score >= 90) return ['很纯净', '看起来像住宅宽带，比较适合用来上 Claude。'];
+  if (score >= 70) return ['良好', '基本干净，但不算最纯的住宅 IP，日常用没问题。'];
+  if (score >= 50) return ['一般', '有一定机房特征，Claude 可能会多看一眼，尽量别频繁换 IP。'];
+  return ['风险高', '很像机房或代理 IP，用来注册 / 登录 Claude 容易被封，不建议用这个。'];
+}
+
+async function fetchIp(ip) {
+  const url = ip
+    ? `https://api.ipquery.io/${encodeURIComponent(ip)}`
+    : `https://api.ipquery.io/`;
+  const r = await fetch(url);
+  const d = await r.json();
+  if (d.error) throw new Error(d.message || '查不到这个 IP');
+  return d;
+}
+
+async function check() {
+  const ip = $('ipInput').value.trim();
+  $('status').textContent = '正在查，别急……';
+  $('result').classList.add('hidden');
+  try {
+    const d = await fetchIp(ip || undefined);
+    const risk = d.risk || {};
+    const loc = d.location || {};
+    const isp = d.isp || {};
+    const { score, reasons } = calcScore(d);
+    const [verdict, hint] = verdictFor(score, d);
+    const el = $('scoreNum');
+    el.textContent = score;
+    el.className = 'score ' + (score >= 70 ? 'good' : score >= 50 ? 'ok' : 'bad');
+    $('verdictText').textContent = verdict;
+    $('scoreBar').style.width = score + '%';
+    $('scoreBar').style.background = score >= 70 ? '#4ade80' : score >= 50 ? '#facc15' : '#f87171';
+    $('scoreHint').textContent = hint + (reasons.length ? ' 扣分原因：' + reasons.join('；') : ' 没有扣分。');
+    $('detailGrid').innerHTML = [
+      ['IP', d.ip],
+      ['国家 / 城市', `${loc.country || '-'} ${loc.state || ''} ${loc.city || ''}`],
+      ['ISP', isp.isp || '-'],
+      ['组织', isp.org || '-'],
+      ['ASN', isp.asn || '-'],
+      ['时区', loc.timezone || '-'],
+      ['风险分', typeof risk.risk_score === 'number' ? String(risk.risk_score) : '-'],
+      ['是不是机房 IP', badge(!risk.is_datacenter, risk.is_datacenter ? '是，机房' : '不是')],
+      ['是不是代理 / VPN', badge(!risk.is_proxy && !risk.is_vpn, (risk.is_proxy || risk.is_vpn) ? '是' : '不是')],
+      ['是不是 Tor', badge(!risk.is_tor, risk.is_tor ? '是' : '不是')],
+      ['是不是移动网络', badge(!risk.is_mobile, risk.is_mobile ? '是' : '不是')],
+    ].map(([k, v]) => `<div class="item"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('tipBox').textContent = score >= 70
+      ? '建议：这个 IP 可以用。固定用它，别今天美国明天日本来回换，账号、IP、手机号、卡的地区尽量对得上。'
+      : '建议：这个 IP 不太适合用来上 Claude。换一个只给你一个人用的、固定地区的 IP 再试，公用的、很多人共用的最容易被封。';
+    $('result').classList.remove('hidden');
+    $('status').textContent = '';
+    saveHistory(d.ip, score);
+  } catch (e) {
+    $('status').innerHTML = `<span class="error">查失败了：${e.message}，可能是网络问题或每分钟请求太多了，等一会儿再试。</span>`;
+  }
+}
+
+$('checkBtn').onclick = check;
+$('myBtn').onclick = () => { $('ipInput').value = ''; check(); };
+$('ipInput').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+</script>
+</body>
+</html>
