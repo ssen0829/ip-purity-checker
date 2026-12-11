@@ -2,9 +2,7 @@
 
 ## 🌐 在线使用
 
-**👉 [点这里打开网页版：https://pz26.site/](https://pz26.site/)**
-
-备用地址：https://ssen0829.github.io/ip-purity-checker/
+**👉 [点这里打开网页版](https://ssen0829.github.io/ip-purity-checker/)**
 
 输一个 IP，看看它是住宅还是机房、干不干净、适不适合用来上 Claude。
 
