@@ -9,10 +9,26 @@
 数据来源：免费的 ipquery.io，不用 key，支持 HTTPS。
 评分只是参考估计，不能保证一定不被封号。
 """
+import ipaddress
 import json
 import sys
 import urllib.parse
 import urllib.request
+
+
+def is_private_ip(ip):
+    try:
+        addr = ipaddress.ip_address(ip.strip())
+    except ValueError:
+        return False
+    return (
+        addr.is_private
+        or addr.is_loopback
+        or addr.is_link_local
+        or addr.is_reserved
+        or addr.is_multicast
+        or addr.is_unspecified
+    )
 
 
 def fetch_ip(ip=None):
@@ -62,10 +78,18 @@ def calc_score(d):
     if any(k in hay for k in ("datacenter", "hosting", "cloud", "vps", "server")) and not risk.get("is_datacenter"):
         score -= 15
         reasons.append("ISP 名字像机房，-15")
+    loc = d.get("location", {})
+    if (loc.get("country_code") or "").upper() == "CN" or loc.get("country") == "China":
+        score = min(score, 20)
+        reasons.append("中国 IP，Claude 不支持该地区")
     return max(0, score), reasons
 
 
-def verdict(score):
+def verdict(score, d=None):
+    if d:
+        loc = d.get("location", {})
+        if (loc.get("country_code") or "").upper() == "CN" or loc.get("country") == "China":
+            return "不适合（中国 IP）"
     if score >= 90:
         return "很纯净"
     if score >= 70:
@@ -76,6 +100,11 @@ def verdict(score):
 
 
 def check_one(ip):
+    if ip and is_private_ip(ip):
+        print(f"{ip}: 这是内网地址（比如校园网、家里路由器分的地址），不是公网 IP，")
+        print("Claude 根本看不到它，不能用来判断能不能上 Claude。")
+        print("想查真正上网用的出口 IP，直接运行 python3 ip-check.py（不带参数）。")
+        return 1
     d = fetch_ip(ip)
     if d.get("error"):
         print(f"{ip or '我的 IP'}: 查失败：{d.get('message', '未知错误')}")
@@ -83,6 +112,10 @@ def check_one(ip):
     risk = d.get("risk", {})
     loc = d.get("location", {})
     isp = d.get("isp", {})
+    if not loc.get("country") and not isp.get("isp") and (isp.get("asn") in ("AS0", "", None)):
+        print(f"{d.get('ip')}: 接口查不到这个 IP 的归属信息（国家、ISP 都是空的），")
+        print("很可能是内网 IP，无法判断，别信这个分。")
+        return 1
     score, reasons = calc_score(d)
     print(f"IP: {d.get('ip')}")
     print(f"国家 / 城市: {loc.get('country', '-')} {loc.get('state', '')} {loc.get('city', '')}")
@@ -96,7 +129,7 @@ def check_one(ip):
     print(f"VPN: {'是' if risk.get('is_vpn') else '否'}")
     print(f"Tor: {'是' if risk.get('is_tor') else '否'}")
     print(f"移动网络: {'是' if risk.get('is_mobile') else '否'}")
-    print(f"纯净度: {score} 分（{verdict(score)}）")
+    print(f"纯净度: {score} 分（{verdict(score, d)}）")
     if reasons:
         print("扣分原因: " + "；".join(reasons))
     print()

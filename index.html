@@ -108,6 +108,22 @@ document.querySelectorAll('.samples a').forEach(a => {
   a.onclick = () => { $('ipInput').value = a.dataset.ip; check(); };
 });
 
+function isPrivateIp(ip) {
+  ip = (ip || '').trim().toLowerCase();
+  if (!ip) return false;
+  if (ip === '::1' || ip.startsWith('fe80:') || ip.startsWith('fc') || ip.startsWith('fd')) return true;
+  const m = ip.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (!m) return false;
+  const a = +m[1], b = +m[2];
+  if (a === 10) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 127 || a === 0) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  return false;
+}
+
 function badge(ok, text) {
   return `<span class="badge ${ok === true ? 'green' : ok === false ? 'red' : 'yellow'}">${text}</span>`;
 }
@@ -125,10 +141,15 @@ function calcScore(d) {
   else if (typeof risk.risk_score === 'number' && risk.risk_score >= 25) { score -= 10; reasons.push('风险分偏高，-10'); }
   const hay = (((d.isp && d.isp.isp) || '') + ' ' + ((d.isp && d.isp.org) || '')).toLowerCase();
   if (/datacenter|hosting|cloud|vps|server/.test(hay) && !risk.is_datacenter) { score -= 15; reasons.push('ISP 名字像机房，-15'); }
+  const cc = ((d.location && d.location.country_code) || '').toUpperCase();
+  if (cc === 'CN' || (d.location && d.location.country) === 'China') { score = Math.min(score, 20); reasons.push('中国 IP，Claude 不支持该地区'); }
   return { score: Math.max(0, score), reasons };
 }
 
 function verdictFor(score, d) {
+  const cc = ((d.location && d.location.country_code) || '').toUpperCase();
+  const country = (d.location && d.location.country) || '';
+  if (cc === 'CN' || country === 'China') return ['不适合', '这是中国 IP，Claude 官方不支持中国地区，就算再干净也不能直接用 Claude，需要海外支持地区的 IP。'];
   if (score >= 90) return ['很纯净', '看起来像住宅宽带，比较适合用来上 Claude。'];
   if (score >= 70) return ['良好', '基本干净，但不算最纯的住宅 IP，日常用没问题。'];
   if (score >= 50) return ['一般', '有一定机房特征，Claude 可能会多看一眼，尽量别频繁换 IP。'];
@@ -161,8 +182,19 @@ async function check() {
   const ip = $('ipInput').value.trim();
   $('status').textContent = '正在查，别急……';
   $('result').classList.add('hidden');
+  if (ip && isPrivateIp(ip)) {
+    $('status').innerHTML = `<span class="error">${ip} 是内网地址（比如校园网、家里路由器分的地址），不是公网 IP，Claude 根本看不到它，不能用来判断能不能上 Claude。想查你真正上网用的出口 IP，点「查我的 IP」。</span>`;
+    return;
+  }
   try {
     const d = await fetchIp(ip || undefined);
+    // 接口查不到归属（国家、ISP 都是空的，ASN 是 AS0）时，别给 100 分：
+    // 这多半是内网 IP，分数不可信。
+    const loc0 = d.location || {};
+    const isp0 = d.isp || {};
+    if (!loc0.country && !isp0.isp && (isp0.asn === 'AS0' || !isp0.asn)) {
+      throw new Error('接口查不到这个 IP 的归属信息（国家、ISP 都是空的），很可能是内网 IP，无法判断，别信这个分');
+    }
     const risk = d.risk || {};
     const loc = d.location || {};
     const isp = d.isp || {};
