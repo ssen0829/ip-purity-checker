@@ -1,5 +1,11 @@
 # IP 纯净度检测小工具
 
+## 🌐 在线使用
+
+**👉 [点这里打开网页版：https://pz26.site/](https://pz26.site/)**
+
+备用地址：https://ssen0829.github.io/ip-purity-checker/
+
 输一个 IP，看看它是住宅还是机房、干不干净、适不适合用来上 Claude。
 
 > 分数只是参考估计，不能保证一定不被封号。住宅 IP 只能降低被认成机房的概率。
