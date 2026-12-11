@@ -136,11 +136,23 @@ function verdictFor(score, d) {
 }
 
 async function fetchIp(ip) {
+  // 注意：api.ipquery.io/ 不带参数时只返回纯文本 IP，不是 JSON，
+  // 直接调 .json() 会报错，所以查自己的 IP 也要加 ?format=json。
   const url = ip
     ? `https://api.ipquery.io/${encodeURIComponent(ip)}`
-    : `https://api.ipquery.io/`;
+    : `https://api.ipquery.io/?format=json`;
   const r = await fetch(url);
-  const d = await r.json();
+  if (!r.ok) throw new Error('接口返回 ' + r.status);
+  const text = await r.text();
+  let d;
+  try {
+    d = JSON.parse(text);
+  } catch (e) {
+    // 兼容纯文本 IP 的返回：先拿到 IP，再用它查一次 JSON
+    const plainIp = text.trim();
+    if (!plainIp) throw e;
+    return fetchIp(plainIp);
+  }
   if (d.error) throw new Error(d.message || '查不到这个 IP');
   return d;
 }
