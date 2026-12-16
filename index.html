@@ -3,26 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IP 纯净度 & AI 可用性检测 · ipchecker.px26.site</title>
+<title>IP 纯净度 & AI 代理体检 · ipchecker.px26.site</title>
 <style>
   :root {
     --bg: #070b14;
-    --card: rgba(17, 24, 39, 0.78);
+    --card: rgba(17, 24, 39, 0.8);
     --card-border: rgba(148, 163, 184, 0.14);
-    --panel: rgba(15, 23, 42, 0.72);
+    --panel: rgba(15, 23, 42, 0.75);
     --text: #f1f5f9;
     --muted: #94a3b8;
     --dim: #64748b;
     --accent: #38bdf8;
-    --accent-2: #818cf8;
     --good: #34d399;
     --warn: #fbbf24;
     --bad: #f87171;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    min-height: 100vh;
+    margin: 0; min-height: 100vh;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
     color: var(--text);
     background:
@@ -30,59 +28,40 @@
       radial-gradient(700px 450px at 85% 0%, rgba(129, 140, 248, 0.14), transparent 55%),
       var(--bg);
   }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 36px 20px 64px; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
   .brand h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; }
   .brand h1 span { background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .brand p { margin: 0; color: var(--muted); font-size: 14px; }
   .pill { font-size: 12px; color: #bae6fd; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28); padding: 5px 12px; border-radius: 999px; }
 
   .card {
-    background: var(--card);
-    backdrop-filter: blur(14px);
-    border: 1px solid var(--card-border);
-    border-radius: 18px;
-    padding: 20px;
-    margin-bottom: 16px;
+    background: var(--card); backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 20px; margin-bottom: 16px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   }
   .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
   input {
-    flex: 1; min-width: 220px;
-    padding: 13px 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(2, 6, 23, 0.7);
-    color: var(--text);
-    font-size: 15px;
-    outline: none;
-    transition: border-color .2s, box-shadow .2s;
+    flex: 1; min-width: 220px; padding: 13px 16px; border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.22); background: rgba(2, 6, 23, 0.7);
+    color: var(--text); font-size: 15px; outline: none; transition: border-color .2s, box-shadow .2s;
   }
   input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
   button {
-    padding: 12px 20px;
-    border-radius: 12px;
-    border: none;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform .12s, opacity .15s, background .15s;
+    padding: 12px 18px; border-radius: 12px; border: none; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: transform .12s, opacity .15s, background .15s;
   }
   button:active { transform: scale(0.98); }
   .btn-primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; }
   .btn-primary:hover { opacity: 0.92; }
   .btn-ghost { background: rgba(51, 65, 85, 0.65); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.18); }
   .btn-ghost:hover { background: rgba(71, 85, 105, 0.8); }
-  .samples { margin-top: 12px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .samples { margin-top: 12px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .chip {
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    color: #cbd5e1;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: border-color .15s, color .15s;
+    background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.18);
+    color: #cbd5e1; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    cursor: pointer; transition: border-color .15s, color .15s;
   }
   .chip:hover { border-color: var(--accent); color: #fff; }
   #status { margin-top: 12px; font-size: 14px; color: var(--muted); min-height: 20px; }
@@ -109,24 +88,24 @@
   .tag { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(248, 113, 113, 0.14); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.25); }
   .tag.ok { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.28); }
 
-  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 12px; }
-  .ai-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  @media (max-width: 640px) { .ai-grid { grid-template-columns: repeat(2, 1fr); } }
-  .ai-card { background: var(--panel); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; }
-  .ai-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 720px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .box { background: var(--panel); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; }
+  .box .k { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+  .box .v { font-size: 14px; font-weight: 600; word-break: break-all; }
+  .box .sub { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
   .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
   .badge.green { background: rgba(20, 83, 45, 0.75); color: #86efac; }
   .badge.yellow { background: rgba(113, 63, 18, 0.75); color: #fde68a; }
   .badge.red { background: rgba(127, 29, 29, 0.75); color: #fca5a5; }
-  .ai-note { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .badge.gray { background: rgba(51, 65, 85, 0.8); color: #cbd5e1; }
 
-  .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  @media (max-width: 560px) { .detail-grid { grid-template-columns: 1fr; } }
-  .item { background: var(--panel); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; }
-  .item .k { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
-  .item .v { font-size: 14px; font-weight: 500; word-break: break-all; }
-
-  .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .history-list { display: flex; gap: 8px; flex-wrap: wrap; }
   .hidden { display: none; }
   footer { color: var(--dim); font-size: 12px; line-height: 1.75; margin-top: 20px; text-align: center; }
@@ -137,10 +116,10 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>IP 纯净度 & <span>AI 可用性检测</span></h1>
-      <p>实时检测 IP 类型、风险特征与 Claude / ChatGPT / Gemini / Muse 地区可用性</p>
+      <h1>IP 纯净度 & <span>AI 代理体检</span></h1>
+      <p>多源交叉检测 IP 纯净度 · 实时测速 AI 平台连通性 · WebRTC 泄漏检测</p>
     </div>
-    <span class="pill" id="sourcePill">数据源：ipquery.io</span>
+    <span class="pill" id="sourcePill">多源引擎就绪</span>
   </header>
 
   <div class="card">
@@ -151,9 +130,14 @@
     </div>
     <div class="samples">
       <span>快捷测试：</span>
-      <span class="chip" data-ip="8.8.8.8">8.8.8.8 (Google)</span>
+      <span class="chip" data-ip="8.8.8.8">8.8.8.8 (Google DNS)</span>
       <span class="chip" data-ip="1.1.1.1">1.1.1.1 (Cloudflare)</span>
-      <span class="chip" data-ip="104.18.32.7">104.18.32.7 (CDN)</span>
+      <span class="chip" data-ip="66.93.187.139">66.93.187.139 (日本住宅ISP)</span>
+      <span class="chip" data-ip="18.163.134.156">18.163.134.156 (AWS香港)</span>
+      <span class="chip" data-ip="114.114.114.114">114.114.114.114 (中国大陆)</span>
+      <span class="chip" data-ip="138.201.81.199">138.201.81.199 (德国机房)</span>
+      <span class="chip" data-ip="45.33.32.156">45.33.32.156 (美国VPS)</span>
+      <span class="chip" data-ip="104.18.32.7">104.18.32.7 (CDN节点)</span>
     </div>
     <div id="status"></div>
   </div>
@@ -184,33 +168,44 @@
     </div>
 
     <div class="card">
-      <div class="section-title">主流 AI 平台可用性评估</div>
-      <div class="ai-grid" id="aiGrid"></div>
+      <div class="section-head">
+        <div class="section-title">主流 AI 平台地区与风控评估</div>
+      </div>
+      <div class="grid-4" id="aiGrid"></div>
     </div>
 
     <div class="card">
-      <div class="section-title">详细网络与风险信息</div>
-      <div class="detail-grid" id="detailGrid"></div>
+      <div class="section-head">
+        <div class="section-title">本机实时连通性与延迟测速</div>
+        <button id="reprobeBtn" class="btn-ghost" style="padding:5px 10px;font-size:12px">重新测速</button>
+      </div>
+      <div class="grid-3" id="probeGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">多源交叉详情与 WebRTC 泄漏检测</div>
+      </div>
+      <div class="grid-2" id="detailGrid"></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="history-head">
-      <div class="section-title" style="margin:0">最近查询记录（点击重查）</div>
+    <div class="section-head">
+      <div class="section-title">最近查询记录（点击重查）</div>
       <button id="clearHistory" class="btn-ghost" style="padding:5px 10px;font-size:12px">清空</button>
     </div>
     <div class="history-list" id="historyList"></div>
   </div>
 
   <footer>
-    主数据源：<code>api.ipquery.io</code>（自动降级备用源 <code>ipwho.is</code>）· 命令行版：<code>python3 ip-check.py 8.8.8.8</code><br>
-    评分仅供参考，结合机房/代理/VPN/Tor 特征与地区政策综合估算。
+    多源并发引擎：<code>ipquery.io</code> + <code>ipwho.is</code> + <code>ipapi.co</code>（自动互补降级）· 命令行版：<code>python3 ip-check.py 8.8.8.8</code>
   </footer>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'ip_purity_history_v2';
+const STORAGE_KEY = 'ip_purity_history_v3';
 const CIRCUMFERENCE = 2 * Math.PI * 66;
 let currentIp = '';
 
@@ -221,7 +216,7 @@ function loadHistory() {
 function saveHistory(ip, score, cc) {
   const list = loadHistory().filter(x => x.ip !== ip);
   list.unshift({ ip, score, cc: cc || '', time: Date.now() });
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 10))); } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 12))); } catch {}
   renderHistory();
 }
 function renderHistory() {
@@ -237,10 +232,7 @@ function renderHistory() {
     el.onclick = () => { $('ipInput').value = el.dataset.his; check(); };
   });
 }
-$('clearHistory').onclick = () => {
-  try { localStorage.removeItem(STORAGE_KEY); } catch {}
-  renderHistory();
-};
+$('clearHistory').onclick = () => { try { localStorage.removeItem(STORAGE_KEY); } catch {} renderHistory(); };
 $('copyIpBtn').onclick = async () => {
   if (!currentIp) return;
   try {
@@ -268,11 +260,121 @@ function badge(level, text) {
   return `<span class="badge ${level}">${text}</span>`;
 }
 
+async function fetchJsonTimeout(url, ms = 6000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function queryIpQuery(ip) {
+  const url = ip ? `https://api.ipquery.io/${encodeURIComponent(ip)}?format=json` : `https://api.ipquery.io/?format=json`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const text = await r.text();
+    let d;
+    try { d = JSON.parse(text); }
+    catch {
+      const plain = text.trim();
+      if (!plain) throw new Error('empty');
+      return queryIpQuery(plain);
+    }
+    if (d.error) throw new Error(d.message || 'error');
+    return {
+      source: 'ipquery.io',
+      ip: d.ip,
+      country: d.location?.country || '',
+      cc: (d.location?.country_code || '').toUpperCase(),
+      region: d.location?.state || '',
+      city: d.location?.city || '',
+      timezone: d.location?.timezone || '',
+      isp: d.isp?.isp || '',
+      org: d.isp?.org || '',
+      asn: d.isp?.asn || '',
+      risk: d.risk || {},
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function queryIpWho(ip) {
+  const url = ip ? `https://ipwho.is/${encodeURIComponent(ip)}` : `https://ipwho.is/`;
+  const w = await fetchJsonTimeout(url, 6000);
+  if (!w.success) throw new Error(w.message || 'ipwho failed');
+  return {
+    source: 'ipwho.is',
+    ip: w.ip,
+    country: w.country || '',
+    cc: (w.country_code || '').toUpperCase(),
+    region: w.region || '',
+    city: w.city || '',
+    timezone: w.timezone?.id || '',
+    isp: w.connection?.isp || '',
+    org: w.connection?.org || '',
+    asn: w.connection?.asn ? 'AS' + w.connection.asn : '',
+    risk: {},
+  };
+}
+
+async function queryIpApiCo(ip) {
+  const url = ip ? `https://ipapi.co/${encodeURIComponent(ip)}/json/` : `https://ipapi.co/json/`;
+  const d = await fetchJsonTimeout(url, 6000);
+  if (d.error) throw new Error(d.reason || 'ipapi failed');
+  return {
+    source: 'ipapi.co',
+    ip: d.ip,
+    country: d.country_name || '',
+    cc: (d.country_code || '').toUpperCase(),
+    region: d.region || '',
+    city: d.city || '',
+    timezone: d.timezone || '',
+    isp: d.org || '',
+    org: d.org || '',
+    asn: d.asn || '',
+    risk: {},
+  };
+}
+
+async function fetchMultiSource(ip) {
+  const results = await Promise.allSettled([queryIpQuery(ip), queryIpWho(ip), queryIpApiCo(ip)]);
+  const ok = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (!ok.length) throw new Error('所有查询源均超时或限流，请稍后重试');
+  // Merge: prefer ipquery.io for risk flags, fill missing fields from other sources
+  const primary = ok.find(x => x.source === 'ipquery.io') || ok[0];
+  const merged = { ...primary, sources: ok.map(x => x.source) };
+  for (const item of ok) {
+    if (!merged.ip && item.ip) merged.ip = item.ip;
+    if (!merged.country && item.country) merged.country = item.country;
+    if (!merged.cc && item.cc) merged.cc = item.cc;
+    if (!merged.region && item.region) merged.region = item.region;
+    if (!merged.city && item.city) merged.city = item.city;
+    if (!merged.timezone && item.timezone) merged.timezone = item.timezone;
+    if (!merged.isp && item.isp) merged.isp = item.isp;
+    if (!merged.org && item.org) merged.org = item.org;
+    if ((!merged.asn || merged.asn === 'AS0') && item.asn && item.asn !== 'AS0') merged.asn = item.asn;
+  }
+  return merged;
+}
+
 function calcScore(d) {
   let score = 100;
   const reasons = [];
   const risk = d.risk || {};
+  const hay = `${d.isp || ''} ${d.org || ''}`.toLowerCase();
+  const cloudRe = /datacenter|hosting|cloud|vps|server|amazon|aws|google|microsoft|azure|digitalocean|linode|akamai|vultr|oracle|alibaba|aliyun|tencent|hetzner|ovh|cloudflare/;
+  const isDc = risk.is_datacenter === true || cloudRe.test(hay);
+
   if (risk.is_datacenter) { score -= 40; reasons.push('机房/托管 -40'); }
+  else if (isDc) { score -= 35; reasons.push('云商/机房 ISP -35'); }
   if (risk.is_proxy) { score -= 30; reasons.push('代理特征 -30'); }
   if (risk.is_vpn) { score -= 25; reasons.push('VPN 特征 -25'); }
   if (risk.is_tor) { score -= 40; reasons.push('Tor 出口 -40'); }
@@ -281,22 +383,17 @@ function calcScore(d) {
     if (risk.risk_score >= 50) { score -= 20; reasons.push(`高风险分(${risk.risk_score}) -20`); }
     else if (risk.risk_score >= 25) { score -= 10; reasons.push(`中风险分(${risk.risk_score}) -10`); }
   }
-  const hay = `${d.isp?.isp || ''} ${d.isp?.org || ''}`.toLowerCase();
-  if (/datacenter|hosting|cloud|vps|server|amazon|google|microsoft|digitalocean|linode|vultr|oracle|alibaba|tencent/.test(hay) && !risk.is_datacenter) {
-    score -= 15; reasons.push('云商/机房 ISP -15');
-  }
-  const cc = (d.location?.country_code || '').toUpperCase();
-  if (cc === 'CN') { score = Math.min(score, 20); reasons.push('中国大陆 IP（海外 AI 受限）'); }
-  return { score: Math.max(0, score), reasons };
+  if (d.cc === 'CN') { score = Math.min(score, 20); reasons.push('中国大陆 IP（海外 AI 受限）'); }
+  return { score: Math.max(0, score), reasons, isDc };
 }
 
 function aiMatrix(score, cc) {
   const blockedStrict = new Set(['CN', 'HK', 'MO', 'RU', 'BY', 'KP', 'IR', 'SY', 'CU', 'VE']);
   const assess = (name, strictRegions, needHighPurity) => {
-    if (strictRegions.has(cc)) return { name, level: 'red', label: '地区不支持', note: `${cc} 地区受限，需切换支持地区节点` };
+    if (strictRegions.has(cc)) return { name, level: 'red', label: '地区不支持', note: `${cc} 地区受限，需切换支持地区` };
     if (score >= 85) return { name, level: 'green', label: '推荐可用', note: '住宅/干净出口，风控概率低' };
-    if (score >= (needHighPurity ? 65 : 50)) return { name, level: 'yellow', label: '基本可用', note: '存在一定机房特征，避免频繁换 IP' };
-    return { name, level: 'red', label: '易触发风控', note: '机房/代理特征明显，注册或高频使用易限流' };
+    if (score >= (needHighPurity ? 65 : 50)) return { name, level: 'yellow', label: '基本可用', note: '轻度机房特征，避免频繁切 IP' };
+    return { name, level: 'red', label: '易触发风控', note: '机房/代理特征明显，高频易限流' };
   };
   return [
     assess('Claude', blockedStrict, true),
@@ -308,69 +405,98 @@ function aiMatrix(score, cc) {
 
 function verdictFor(score, cc) {
   if (cc === 'CN') return ['地区受限', '当前为中国大陆 IP，无法直接访问主流海外 AI 服务，请切换新加坡 / 日本 / 美国等支持地区节点。'];
-  if (cc === 'HK' || cc === 'MO') return ['港澳地区（AI 受限）', '港澳 IP 对 Claude / OpenAI / Gemini 普遍限制，日常浏览可用，AI 工具建议切至新加坡 / 日本 / 美国。'];
+  if (cc === 'HK' || cc === 'MO') return ['港澳地区（AI 受限）', '港澳 IP 对 Claude / OpenAI / Gemini 普遍限制，AI 工具建议切至新加坡 / 日本 / 美国。'];
   if (score >= 90) return ['极度纯净 · 住宅级', '出口干净、无明显机房或代理特征，非常适合长期稳定使用各类 AI 服务。'];
   if (score >= 70) return ['良好 · 可稳定使用', '整体较干净，日常使用与开发基本无压力。'];
   if (score >= 50) return ['一般 · 轻度机房特征', '存在一定机房或共享代理特征，建议固定节点使用，减少频繁切换。'];
   return ['高风险 · 机房/共享出口', '机房或代理特征非常明显，高频使用容易遇到验证码、限流或风控。'];
 }
 
-async function fetchIp(ip) {
-  try {
-    const url = ip
-      ? `https://api.ipquery.io/${encodeURIComponent(ip)}?format=json`
-      : `https://api.ipquery.io/?format=json`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const text = await r.text();
-    let d;
-    try { d = JSON.parse(text); }
-    catch {
-      const plain = text.trim();
-      if (!plain) throw new Error('返回为空');
-      return fetchIp(plain);
+async function probeLatency() {
+  const targets = [
+    { name: 'Google / Gemini', url: 'https://www.google.com/generate_204' },
+    { name: 'OpenAI / Codex', url: 'https://api.openai.com/v1/models' },
+    { name: 'Claude', url: 'https://claude.ai/favicon.ico' },
+    { name: 'Muse AI', url: 'https://muse.ai/favicon.ico' },
+    { name: 'GitHub', url: 'https://github.com/favicon.ico' },
+    { name: 'Cloudflare', url: 'https://1.1.1.1/cdn-cgi/trace' },
+  ];
+  $('probeGrid').innerHTML = targets.map(t => `
+    <div class="box"><div class="k">${t.name}</div><div class="v">${badge('gray', '测速中...')}</div></div>
+  `).join('');
+
+  const results = await Promise.all(targets.map(async t => {
+    const start = performance.now();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      await fetch(t.url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+      const ms = Math.round(performance.now() - start);
+      const level = ms < 350 ? 'green' : ms < 900 ? 'yellow' : 'red';
+      return { ...t, ok: true, ms, level };
+    } catch {
+      return { ...t, ok: false, ms: 0, level: 'red' };
+    } finally {
+      clearTimeout(timer);
     }
-    if (d.error) throw new Error(d.message || '查不到该 IP');
-    $('sourcePill').textContent = '数据源：ipquery.io';
-    return d;
-  } catch (primaryErr) {
-    // Fallback to ipwho.is if ipquery.io fails or rate-limits
-    const url = ip ? `https://ipwho.is/${encodeURIComponent(ip)}` : `https://ipwho.is/`;
-    const r = await fetch(url);
-    if (!r.ok) throw primaryErr;
-    const w = await r.json();
-    if (!w.success) throw new Error(w.message || '备用源查询失败');
-    $('sourcePill').textContent = '数据源：ipwho.is (备用)';
-    return {
-      ip: w.ip,
-      location: { country: w.country, country_code: w.country_code, state: w.region, city: w.city, timezone: w.timezone?.id },
-      isp: { asn: w.connection?.asn ? 'AS' + w.connection.asn : '', isp: w.connection?.isp, org: w.connection?.org },
-      risk: { is_datacenter: /hosting|cloud|datacenter|amazon|google|microsoft|digitalocean|linode|vultr/i.test(`${w.connection?.isp} ${w.connection?.org}`) },
+  }));
+
+  $('probeGrid').innerHTML = results.map(r => `
+    <div class="box">
+      <div class="k">${r.name}</div>
+      <div class="v">${r.ok ? badge(r.level, r.ms + ' ms') : badge('red', '超时 / 不可达')}</div>
+    </div>
+  `).join('');
+}
+
+async function checkWebRTC() {
+  return new Promise(resolve => {
+    const RTCPeer = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+    if (!RTCPeer) return resolve({ status: 'gray', text: '浏览器不支持检测' });
+    const ips = new Set();
+    let done = false;
+    const pc = new RTCPeer({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    const finish = () => {
+      if (done) return;
+      done = true;
+      try { pc.close(); } catch {}
+      const list = [...ips];
+      if (!list.length) return resolve({ status: 'green', text: '未检测到 WebRTC 泄漏' });
+      const hasPub = list.some(ip => !isPrivateIp(ip));
+      resolve({
+        status: hasPub ? 'yellow' : 'green',
+        text: (hasPub ? '暴露公网: ' : '仅内网/mDNS: ') + list.join(', '),
+      });
     };
-  }
+    pc.createDataChannel('');
+    pc.onicecandidate = e => {
+      if (!e.candidate) return finish();
+      const m = e.candidate.candidate.match(/(\d{1,3}(?:\.\d{1,3}){3})/);
+      if (m) ips.add(m[1]);
+    };
+    pc.createOffer().then(o => pc.setLocalDescription(o)).catch(finish);
+    setTimeout(finish, 2500);
+  });
 }
 
 async function check() {
   const ip = $('ipInput').value.trim();
-  $('status').innerHTML = '正在检测 IP 与风险特征……';
+  $('status').innerHTML = '正在通过多数据源并发检测……';
   if (ip && isPrivateIp(ip)) {
     $('result').classList.add('hidden');
-    $('status').innerHTML = `<div class="error-box"><b>${ip}</b> 是内网地址（局域网/路由器分配），不是公网出口 IP。想查当前真实出口 IP，请点击「查我的 IP」。</div>`;
+    $('status').innerHTML = `<div class="error-box"><b>${ip}</b> 是内网地址（局域网/路由器分配），不是公网出口 IP。想查真实出口 IP，请点「查我的 IP」。</div>`;
     return;
   }
   try {
-    const d = await fetchIp(ip || undefined);
-    const loc = d.location || {};
-    const isp = d.isp || {};
-    const risk = d.risk || {};
-    if (!loc.country && !isp.isp && (!isp.asn || isp.asn === 'AS0')) {
-      throw new Error('接口未返回归属地和运营商信息，可能是内网或保留地址');
+    const [d, rtc] = await Promise.all([fetchMultiSource(ip || undefined), checkWebRTC()]);
+    if (!d.country && !d.isp && (!d.asn || d.asn === 'AS0')) {
+      throw new Error('多源均未查到该 IP 的归属信息，可能是保留地址');
     }
-    const cc = (loc.country_code || '').toUpperCase();
-    const { score, reasons } = calcScore(d);
-    const [vTitle, vDesc] = verdictFor(score, cc);
+    const { score, reasons, isDc } = calcScore(d);
+    const [vTitle, vDesc] = verdictFor(score, d.cc);
 
     currentIp = d.ip || ip;
+    $('sourcePill').textContent = '已命中数据源：' + d.sources.join(' + ');
     $('ipAddr').textContent = currentIp;
     $('scoreNum').textContent = score;
     const color = score >= 80 ? 'var(--good)' : score >= 50 ? 'var(--warn)' : 'var(--bad)';
@@ -383,16 +509,17 @@ async function check() {
       ? reasons.map(r => `<span class="tag">${r}</span>`).join('')
       : `<span class="tag ok">无扣分项 · 极佳</span>`;
 
-    $('aiGrid').innerHTML = aiMatrix(score, cc).map(a => `
-      <div class="ai-card">
-        <div class="ai-name">${a.name}</div>
+    $('aiGrid').innerHTML = aiMatrix(score, d.cc).map(a => `
+      <div class="box">
+        <div class="v" style="margin-bottom:6px">${a.name}</div>
         ${badge(a.level, a.label)}
-        <div class="ai-note">${a.note}</div>
+        <div class="sub">${a.note}</div>
       </div>
     `).join('');
 
-    const place = [loc.country, loc.state, loc.city].filter(Boolean).join(' · ') || '未知';
-    const ipType = risk.is_datacenter ? badge('red', '机房 / 托管')
+    const place = [d.country, d.region, d.city].filter(Boolean).join(' · ') || '未知';
+    const risk = d.risk || {};
+    const ipType = isDc ? badge('red', '机房 / 托管')
       : risk.is_mobile ? badge('yellow', '移动网络')
       : badge('green', '住宅 / 商业宽带');
     const netFlags = [
@@ -402,17 +529,20 @@ async function check() {
     ].filter(Boolean).join(' ') || badge('green', '未检出代理/VPN');
 
     $('detailGrid').innerHTML = [
-      ['归属地', `${place} ${cc ? `(${cc})` : ''}`],
+      ['归属地', `${place} ${d.cc ? `(${d.cc})` : ''}`],
       ['IP 类型', ipType],
       ['代理 / VPN / Tor', netFlags],
-      ['运营商 (ISP)', isp.isp || '未知'],
-      ['组织 / ASN', [isp.org, isp.asn].filter(Boolean).join(' · ') || '未知'],
-      ['时区', loc.timezone || '未知'],
-    ].map(([k, v]) => `<div class="item"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+      ['WebRTC 泄漏检测', badge(rtc.status, rtc.text)],
+      ['运营商 (ISP)', d.isp || '未知'],
+      ['组织 / ASN', [d.org, d.asn].filter(Boolean).join(' · ') || '未知'],
+      ['时区', d.timezone || '未知'],
+      ['交叉验证数据源', badge('green', d.sources.join(' · '))],
+    ].map(([k, v]) => `<div class="box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
 
     $('status').innerHTML = '';
     $('result').classList.remove('hidden');
-    saveHistory(currentIp, score, cc);
+    saveHistory(currentIp, score, d.cc);
+    probeLatency();
   } catch (e) {
     $('result').classList.add('hidden');
     $('status').innerHTML = `<div class="error-box">查询失败：${e.message || e}</div>`;
@@ -421,6 +551,7 @@ async function check() {
 
 $('checkBtn').onclick = check;
 $('myBtn').onclick = () => { $('ipInput').value = ''; check(); };
+$('reprobeBtn').onclick = probeLatency;
 $('ipInput').onkeydown = e => { if (e.key === 'Enter') check(); };
 
 renderHistory();
